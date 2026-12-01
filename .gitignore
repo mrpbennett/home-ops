@@ -13,3 +13,8 @@ docs/plans/
 .toml
 
 .idea
+/docker/immich/library/library
+/docker/immich/library
+/docker/monitoring/data
+/docker/immich/.env
+/docker/homepage/config/logs

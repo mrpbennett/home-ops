@@ -1,0 +1,52 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/services/
+
+- Infrastructure:
+    - Portainer:
+        href: https://192.168.7.10:9443
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/portainer-dark.svg
+        description: Container Management
+- Monitoring:
+    - Grafana:
+        href: http://192.168.7.10:3001
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/grafana.svg
+        description: Visualization
+    - Prometheus:
+        href: http://192.168.7.10:9090
+        icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/prometheus.svg
+        description: Time Series Database
+- Media:
+    - Radarr:
+        href: http://192.168.7.10:7878
+        icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/radarr-light-hybrid.svg
+        description: Movies
+    - Sonarr:
+        href: http://192.168.7.10:8989
+        icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/sonarr-radarr.svg
+        description: TV Shows
+    - Prowlarr:
+        href: http://192.168.7.10:9696
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/prowlarr.svg
+        description: Indexers
+    - Seerr:
+        href: http://192.168.7.10:5055
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/seerr.svg
+        description: Content Discovery
+    - Jellyfin:
+        href: http://192.168.7.10:8096
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/jellyfin.svg
+        description: Media Server
+    - qBittorrent:
+        href: http://192.168.7.10:8080
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/qbittorrent.svg
+        description: Torrent Client
+- AI & Photos:
+    - Open WebUI:
+        href: http://192.168.7.10:3000
+        icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/open-webui.svg
+        description: AI Interface
+    - Immich:
+        href: http://192.168.7.10:2283
+        icon: https://cdn.jsdelivr.net/gh/selfhst/icons/svg/immich.svg
+        description: Photo Management
