@@ -1,0 +1,75 @@
+---
+pve-host:
+  name: pve.70ld.internal
+  ip: 192.168.6.10
+
+  containers:
+    - name: homepage
+      ip: 192.168.6.11
+      user: root
+      port: 3000
+      use_case: dashboard
+
+    - name: jellyfin
+      ip: 192.168.6.12
+      user: root
+      port: 8096
+      use_case: media player
+
+    - name: seerr
+      ip: 192.168.6.13
+      user: root
+      port: 5055
+      use_case: content discovery
+
+    - name: radarr
+      ip: 192.168.6.14
+      user: root
+      port: 7878
+      use_case: movies
+
+    - name: sonarr
+      ip: 192.168.6.15
+      user: root
+      port: 8989
+      use_case: tv shows
+
+    - name: prowlarr
+      ip: 192.168.6.16
+      user: root
+      port: 9696
+      use_case: indexer
+
+    - name: qbittorrent
+      ip: 192.168.6.17
+      user: root
+      port: 8080
+      use_case: torrent client
+
+    - name: nginx proxy manager
+      ip: 192.168.6.18
+      port: 81
+      use_case: reverse proxy
+
+    - name: grafana
+      ip: 192.168.6.19
+      port: 81
+      use_case: monitoring stack
+
+    - name: prometheus
+      ip: 192.168.6.20
+      port: 9090
+      use_case: monitoring stack
+
+  vms:
+    - name: truenas
+      ip: 192.168.6.21
+      user: pb
+      port: n/a
+      use_case: nas storage
+      mounts:
+        - /<poolname>/timemachine
+        - /<poolname>/shared
+        - /<poolname>/downloads
+        - /<poolname>/media/movies
+        - /<poolname>/media/tv

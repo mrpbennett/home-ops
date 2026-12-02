@@ -110,7 +110,7 @@ projects:
 
       # --- hypervisor ---
       - name: hv-01
-        hostname: ld-prod-hv-01
+        hostname: pve.70ld.internal
         zone: uk-southwest1-a
         role: hv
         description: Proxmox hypervisor
@@ -182,10 +182,20 @@ projects:
       home-vpc:
         subnets:
           # Subnets are regional; names are unique within the region.
-          - {name: general, region: uk-southwest1, vlan: 50, cidr: 192.168.4.0/24}
-          - {name: iot, region: uk-southwest1, vlan: 60, cidr: 192.168.5.0/24}
-          - {name: servers, region: uk-southwest1, vlan: 20, cidr: 192.168.6.0/24} # servers, pis, nas
-          - {name: k8s, region: uk-southwest1, vlan: 30, cidr: 192.168.7.0/24}
+          - {
+              name: general,
+              region: uk-southwest1,
+              vlan: 50,
+              cidr: 192.168.4.0/24,
+            }
+          - { name: iot, region: uk-southwest1, vlan: 60, cidr: 192.168.5.0/24 }
+          - {
+              name: servers,
+              region: uk-southwest1,
+              vlan: 20,
+              cidr: 192.168.6.0/24,
+            } # servers, pis, nas
+          - { name: k8s, region: uk-southwest1, vlan: 30, cidr: 192.168.7.0/24 }
     instances:
       # TODO: fill in router/switch/AP models
       - name: gw-01
