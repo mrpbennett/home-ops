@@ -48,7 +48,14 @@ If your folders are plain directories in one dataset rather than separate datase
 
 ### Fast path: one copy-and-paste script
 
-This does all of Steps 1 to 5 below in one go: installs the client, checks the exports, creates the directories, makes them immutable, adds the fstab entries, mounts and tests. It is safe to re-run (it won't duplicate fstab lines). It stops without changing anything if a mount is busy.
+This one script does everything on the host:
+
+1. Installs the NFS client and checks TrueNAS exports all three shares
+2. Creates the mount point directories
+3. Makes the empty directories immutable
+4. Adds the fstab entries, mounts everything and runs a write test
+
+It is safe to re-run (it won't duplicate fstab lines). It stops without changing anything if a mount is busy.
 
 Run it on the Proxmox host. Do the TrueNAS setup in section 1 first.
 
@@ -104,75 +111,14 @@ findmnt -t nfs,nfs4
 SCRIPT
 ```
 
-If you want to understand or run it manually, the same steps follow.
+### After the script runs
 
-### Step 1: Install the NFS client and confirm TrueNAS is reachable
-
-```bash
-apt install -y nfs-common        # usually already present on Proxmox
-showmount -e 192.168.6.21        # must list the three exports: media/tv, media/movies and downloads
-```
-
-If `showmount` shows nothing or errors, fix TrueNAS first (service running, host allowed on each share). Don't continue until it lists the exports.
-
-### Step 2: Create the mount point directories on the host
-
-```bash
-mkdir -p /mnt/tv /mnt/movies /mnt/downloads
-```
-
-### Step 3: Protect the empty mount points
-
-If an NFS mount is down, apps would silently write into the host's local disk. Make the bare directories immutable so writes fail instead. Do this *before* mounting. The flag applies to the empty directory underneath, not to the NAS.
-
-```bash
-chattr +i /mnt/tv /mnt/movies /mnt/downloads
-```
-
-### Step 4: Mount by hand and test (not yet persistent)
-
-Each share has its **own** path:
-
-```bash
-mount -t nfs 192.168.6.21:/mnt/testpool/media/tv        /mnt/tv
-mount -t nfs 192.168.6.21:/mnt/testpool/media/movies    /mnt/movies
-mount -t nfs 192.168.6.21:/mnt/testpool/downloads       /mnt/downloads
-
-df -h /mnt/tv /mnt/movies /mnt/downloads     # Filesystem column should start with 192.168.6.21:
-touch /mnt/tv/.write-test && rm /mnt/tv/.write-test && echo "write OK"
-```
-
-If the mount or write fails, see the troubleshooting table in section 4. Once it works, unmount before making it persistent so you can prove the fstab entries work on their own:
-
-```bash
-umount /mnt/tv /mnt/movies /mnt/downloads
-```
-
-### Step 5: Persist across reboots (`/etc/fstab`)
-
-Copy and paste this whole block into the host shell:
-
-```bash
-cp /etc/fstab /etc/fstab.bak
-cat << 'EOF' >> /etc/fstab
-192.168.6.21:/mnt/testpool/media/tv     /mnt/tv        nfs rw,hard,_netdev,nofail,x-systemd.automount,x-systemd.mount-timeout=30 0 0
-192.168.6.21:/mnt/testpool/media/movies /mnt/movies    nfs rw,hard,_netdev,nofail,x-systemd.automount,x-systemd.mount-timeout=30 0 0
-192.168.6.21:/mnt/testpool/downloads    /mnt/downloads nfs rw,hard,_netdev,nofail,x-systemd.automount,x-systemd.mount-timeout=30 0 0
-EOF
-systemctl daemon-reload
-mount -a
-ls /mnt/tv /mnt/movies /mnt/downloads
-findmnt -t nfs,nfs4
-```
-
-What it does: backs up fstab, appends the three entries, reloads systemd, mounts everything, then touches each mount point (automount mounts lazily, so they may not show in `findmnt` until accessed). You should see three NFS entries.
-
-- **Run it once.** Running it twice adds duplicate lines. Check with `grep nfs /etc/fstab`.
-- **Check syntax** (optional): `findmnt --verify`.
-- **Already mounted by hand:** `mount -a` skips mounts that are already active. To test an entry from scratch, `umount /mnt/tv` first, then run `mount -a`.
+- **Re-running is safe.** It won't duplicate fstab lines. Check with `grep nfs /etc/fstab`.
+- **Mount or write fails:** see the troubleshooting table in section 4.
 - **Roll back:** `cp /etc/fstab.bak /etc/fstab && systemctl daemon-reload`.
+- **Check fstab syntax** (optional): `findmnt --verify`.
 
-When this works, continue to section 3 to pass the mounts into the containers.
+When the script reports `OK` for all three, continue to section 3 to pass the mounts into the containers.
 
 Option meanings:
 
