@@ -11,3 +11,5 @@ customization:
       - siderolabs/util-linux-tools
       # CPU microcode updates for the OptiPlex 7060's Intel CPU
       - siderolabs/intel-ucode
+      # QEMU agent for Proxmox
+      - siderolabs/qemu-guest-agent

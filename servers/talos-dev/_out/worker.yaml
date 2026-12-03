@@ -1,0 +1,178 @@
+version: v1alpha1 # Indicates the schema used to decode the contents.
+debug: false # Enable verbose logging to the console.
+persist: true
+# Provides machine specific configuration options.
+machine:
+  type: worker # Defines the role of the machine within the cluster.
+  token: 2t3tom.e6z5k2t7ymfu567j # The `token` is used by a machine to join the PKI of the cluster.
+  # The root certificate authority of the PKI.
+  ca:
+    crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJQakNCOGFBREFnRUNBaEFwRzNVcE9EQkJwb0IxcEtzYXR1N2xNQVVHQXl0bGNEQVFNUTR3REFZRFZRUUsKRXdWMFlXeHZjekFlRncweU5qRXlNRE14TXpFd05UTmFGdzB6TmpFeE16QXhNekV3TlROYU1CQXhEakFNQmdOVgpCQW9UQlhSaGJHOXpNQ293QlFZREsyVndBeUVBd2RxcmZsNjVpanJZS28wT1dtVEhWQjdrTmxnS2U2RjRBN1FPCnlHdHUvQ3VqWVRCZk1BNEdBMVVkRHdFQi93UUVBd0lDaERBZEJnTlZIU1VFRmpBVUJnZ3JCZ0VGQlFjREFRWUkKS3dZQkJRVUhBd0l3RHdZRFZSMFRBUUgvQkFVd0F3RUIvekFkQmdOVkhRNEVGZ1FVZXowOXg3YTJGc0ZpeEJzMwptQkZ2UGFQUmZQY3dCUVlESzJWd0EwRUFhWDNpazY5QXlCQTVrRXpUNDNzdkJySk9LQWxBRVZOQkN0MDlwV3JSCmpSS3o4TnBxRnJIMTRmQWZsZmxydy9hSFhNaXRPeldHdHRWcVZqK0wxUUtaQkE9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+    key: ""
+  # Extra certificate subject alternative names for the machine's certificate.
+  certSANs: []
+
+  network:
+    interfaces:
+      - deviceSelector:
+          physical: true
+        dhcp: false
+        addresses:
+          - 192.168.6.51/22
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 192.168.4.1
+  # Features describe individual Talos features that can be switched on or off.
+  features:
+    diskQuotaSupport: true # Enable XFS project quota support for EPHEMERAL partition and user disks.
+
+# Provides cluster specific configuration options.
+cluster:
+  token: ubkgdj.im0442goau5bf3u5 # The [bootstrap token](https://kubernetes.io/docs/reference/access-authn-authz/bootstrap-tokens/) used to join the cluster.
+
+  # # Etcd specific configuration options.
+  # etcd:
+  #     image: registry.k8s.io/etcd:v3.7.4 # The container image used to create the etcd service.
+  #     # The `ca` is the root certificate authority of the PKI.
+  #     ca:
+  #         crt: LS0tIEVYQU1QTEUgQ0VSVElGSUNBVEUgLS0t
+  #         key: LS0tIEVYQU1QTEUgS0VZIC0tLQ==
+  #     # Extra arguments to supply to etcd.
+  #     extraArgs:
+  #         election-timeout: "5000"
+  #     # The `advertisedSubnets` field configures the networks to pick etcd advertised IP from.
+  #     advertisedSubnets:
+  #         - 10.0.0.0/8
+
+  # # External cloud provider configuration.
+  # externalCloudProvider:
+  #     enabled: true # Enable external cloud provider.
+  #     # A list of urls that point to additional manifests for an external cloud provider.
+  #     manifests:
+  #         - https://raw.githubusercontent.com/kubernetes/cloud-provider-aws/v1.20.0-alpha.0/manifests/rbac.yaml
+  #         - https://raw.githubusercontent.com/kubernetes/cloud-provider-aws/v1.20.0-alpha.0/manifests/aws-cloud-controller-manager-daemonset.yaml
+
+  # # Settings for admin kubeconfig generation.
+  # adminKubeconfig:
+  #     certLifetime: 1h0m0s # Admin kubeconfig certificate lifetime (default is 1 year).
+---
+apiVersion: v1alpha1
+kind: DiscoveryServiceConfig
+name: default # Name of the discovery service configuration.
+endpoint: https://discovery.talos.dev/ # Discovery service endpoint to use.
+---
+apiVersion: v1alpha1
+kind: DiscoveryIdentityConfig
+clusterID: tV/LT8KoqLcgYsx7kw6oKEpnT5e1/g3hvmxRWJUIclc= # Globally unique identifier for this cluster (base64 encoded random 32 bytes).
+clusterSecret: qzpOAnz7JVnFeRjaj6BO8HxC7QPC1kS/PjhZneAR0r4= # Shared secret of cluster (base64 encoded random 32 bytes).
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+# The installer describes the source of the installation.
+installer:
+  image: factory.talos.dev/nocloud-installer/88d1f7a5c4f1d3aba7df787c448c1d3d008ed29cfb34af53fa0df4336a56040b:v1.14.7 # Allows for supplying the image used to perform the installation.
+# The provisioning describes how the installation disk should be provisioned.
+provisioning:
+  # Matches disks to initialize as physical volumes.
+  diskSelector:
+    match: disk.dev_path == "/dev/sda" # CEL expression matching a disk.
+  wipe: false # Indicates if the installation disk should be wiped at installation time.
+---
+apiVersion: v1alpha1
+kind: ResolverConfig
+# Configuration for host DNS resolver.
+hostDNS:
+  enabled: true # Enable host DNS caching resolver.
+  forwardKubeDNSToHost: true # Use the host DNS resolver as upstream for Kubernetes CoreDNS pods.
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL # Name of the volume.
+# The mount describes additional mount options.
+mount:
+  secure: true # Enable secure mount options (nosuid, nodev).
+
+# # The encryption describes how the volume is encrypted.
+# encryption:
+#     provider: luks2 # Encryption provider to use for the encryption.
+#     # Defines the encryption keys generation and storage method.
+#     keys:
+#         - slot: 0 # Key slot number for LUKS2 encryption.
+#           # Key which value is stored in the configuration file.
+#           static:
+#             passphrase: exampleKey # Defines the static passphrase value.
+#
+#           # # KMS managed encryption key.
+#           # kms:
+#           #     endpoint: https://192.168.88.21:4443 # KMS endpoint to Seal/Unseal the key.
+#         - slot: 1 # Key slot number for LUKS2 encryption.
+#           # KMS managed encryption key.
+#           kms:
+#             endpoint: https://example-kms-endpoint.com # KMS endpoint to Seal/Unseal the key.
+#     cipher: aes-xts-plain64 # Cipher to use for the encryption. Depends on the encryption provider.
+#     blockSize: 4096 # Defines the encryption sector size.
+#     # Additional --perf parameters for the LUKS2 encryption.
+#     options:
+#         - no_read_workqueue
+#         - no_write_workqueue
+---
+apiVersion: v1alpha1
+kind: FilesystemTrimConfig
+interval: 168h0m0s # The interval at which the filesystems are trimmed.
+---
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+workloadIsolation: true # Enable workload isolation (run the container plane inside the sandbox namespace).
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: off
+hostname: talos-dev-wk
+---
+apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: ld-dev-k8s # The cluster name.
+endpoint: https://192.168.6.50:6443 # The Kubernetes API endpoint.
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+# The `nodeIP` field is used to configure `--node-ip` flag for the kubelet.
+nodeIP: {}
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+image: ghcr.io/siderolabs/kubelet:v1.37.1 # The container image used to run the kubelet component.
+# Provide extra configuration for the kubelet.
+config: {}
+defaultRuntimeSeccompProfileEnabled: true # Enable container runtime default Seccomp profile.
+---
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+dnsDomain: cluster.local # The domain used by Kubernetes DNS.
+# The pod subnet (CIDR), this can be a single value or two values for dual-stack clusters.
+podSubnets:
+  - 10.244.0.0/16
+# The service subnet (CIDR), this can be a single value or two values for dual-stack clusters.
+serviceSubnets:
+  - 10.96.0.0/12
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+# The list of accepted CA certificates for the Kubernetes API server.
+acceptedCAs:
+  - |
+    -----BEGIN CERTIFICATE-----
+    MIIBizCCATCgAwIBAgIRAKsCb9D+vfiS44An/UkcOuYwCgYIKoZIzj0EAwIwFTET
+    MBEGA1UEChMKa3ViZXJuZXRlczAeFw0yNjEyMDMxMzEwNTNaFw0zNjExMzAxMzEw
+    NTNaMBUxEzARBgNVBAoTCmt1YmVybmV0ZXMwWTATBgcqhkjOPQIBBggqhkjOPQMB
+    BwNCAATgx9rS74q+vZS36VxdS9yCC5DuymPui+75NJIPZ+MVmSki6/5rbtRiUCqq
+    jRBIL+kQjEbZNu6GjFvtqH9cC2mSo2EwXzAOBgNVHQ8BAf8EBAMCAoQwHQYDVR0l
+    BBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCMA8GA1UdEwEB/wQFMAMBAf8wHQYDVR0O
+    BBYEFIUBCzdEKG6+lERcuAez8ggJRWo4MAoGCCqGSM49BAMCA0kAMEYCIQD8BRcd
+    Hj0R86SYxG2FOSJS53xo95+XZljAbeBPl23MPAIhAPIFycfdO/JeibUBbQNXOlaV
+    T2QQ1gtgUlwePLdd6fJy
+    -----END CERTIFICATE-----
+---
+apiVersion: v1alpha1
+kind: KubePrismConfig
+port: 7445 # KubePrism port.

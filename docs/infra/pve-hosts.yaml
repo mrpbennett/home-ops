@@ -4,6 +4,12 @@ pve-host:
   ip: 192.168.6.10
 
   containers:
+    - name: adguard
+      ip: 192.168.4.3
+      user: root
+      port: 80
+      use_case: dns
+
     - name: homepage
       ip: 192.168.6.11
       user: root
@@ -53,7 +59,7 @@ pve-host:
 
     - name: grafana
       ip: 192.168.6.19
-      port: 81
+      port: 3000
       use_case: monitoring stack
 
     - name: prometheus

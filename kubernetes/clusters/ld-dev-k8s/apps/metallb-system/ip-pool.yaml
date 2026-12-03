@@ -1,0 +1,9 @@
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: talos-dev-pool
+  namespace: metallb-system
+spec:
+  addresses:
+    - 192.168.6.55-192.168.6.100

@@ -193,7 +193,6 @@ spec:
                   serviceMonitor:
                     enabled: true
 
-
       destination:
         name: "{{.cluster}}"
         namespace: *app_name
